@@ -138,7 +138,7 @@
 
 
   </style>
-  <link rel="stylesheet" href="snow-rider.css?v=20261204-9">
+  <link rel="stylesheet" href="snow-rider.css?v=20261204-10">
   <link rel="stylesheet" href="arcade-shop.css">
   <link rel="stylesheet" href="site-finish.css">
 </head>
@@ -166,13 +166,13 @@
         <div class="game-shell"><div class="heading-row"><div class="chip-banks"><span class="bankroll" id="singleChipBank"><span class="chip-icon" aria-hidden="true"></span><span><small>CHIP BANK</small><strong id="chipsOne">500</strong></span></span><div class="two-chip-banks" id="twoChipBanks" hidden><span class="bankroll"><span class="chip-icon" aria-hidden="true">1</span><span><small>PLAYER 1</small><strong id="chipsPlayerOne">500</strong></span></span><span class="bankroll"><span class="chip-icon" aria-hidden="true">2</span><span><small>PLAYER 2</small><strong id="chipsPlayerTwo">500</strong></span></span></div></div></div>
           <div class="blackjack-options"><span class="mode-label">PLAYERS</span><button class="mode-button selected" data-player-count="1" aria-pressed="true">1 player</button><button class="mode-button" data-player-count="2" aria-pressed="false">2 players</button><span class="bet-note">100 chips / hand</span></div>
           <div class="table"><div class="table-label">DEALER STANDS ON 17</div><div class="deck-stack" id="bjDeck" aria-label="52 cards in draw deck"><i></i><i></i><i class="deck-top"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-4 8 5 5 0 1 0 3 8l-2 4h6l-2-4a5 5 0 1 0 3-8 5 5 0 0 0-4-8Z"/></svg></b></i><span class="deck-count" id="deckCount">52</span><small>DECK</small></div><div class="hand-area"><span class="hand-name">Dealer <span id="dealerTotal"></span></span><div class="cards" id="dealerCards"></div></div><div class="hand-area" id="playerOneArea"><span class="hand-name" id="playerOneName">You</span><div class="cards" id="playerOneCards"></div><span class="totals" id="playerOneTotal"></span></div><div class="hand-area" id="playerTwoArea" hidden><span class="hand-name" id="playerTwoName">Player 2</span><div class="cards" id="playerTwoCards"></div><span class="totals" id="playerTwoTotal"></span></div><div class="table-message" id="blackjackMessage"></div></div>
-          <div class="blackjack-footer"><button class="secondary" id="newHand">New hand</button><button class="primary" id="hit">Hit</button><button class="primary" id="stand">Stand</button></div><p class="hint">Bet 100 · wins pay 200 + margin bonus · losses cost 200 + margin bonus (bank-capped) · pushes return 100</p>
+          <div class="blackjack-footer"><button class="secondary" id="newHand">New hand</button><button class="primary" id="hit">Hit</button><button class="primary" id="stand">Stand</button></div><p class="hint">Each hand costs 100 chips. Wins pay 200 plus a margin bonus, and losses cost the same, up to your remaining balance. A draw returns your 100 chips.</p>
         </div>
       </section>
 
       <section class="game-view" id="2048View" aria-label="2048 game">
         <div class="game-heading"><button class="back-button" data-home>← <span>All games</span></button><h1>2048</h1></div>
-        <div class="game-shell"><div class="board-head"><div class="scores"><div class="score-box"><small>Score</small><strong id="score">0</strong></div><div class="score-box"><small>Best</small><strong id="best">0</strong></div></div></div><div class="board-tools"><p class="hint">Use arrow keys or swipe to move tiles</p><button class="secondary" id="restart2048">New game</button></div><div class="board" id="board" role="application" aria-label="2048 tile board"><div class="board-overlay" id="boardOverlay"><strong id="boardMessage">Game over</strong><button class="primary" id="again2048">Try again</button></div></div></div>
+        <div class="game-shell"><div class="board-head"><div class="scores"><div class="score-box"><small>Score</small><strong id="score">0</strong></div><div class="score-box"><small>Best</small><strong id="best">0</strong></div></div></div><div class="board-tools"><p class="hint">Use arrow keys or swipe to move tiles.</p><button class="secondary" id="restart2048">New game</button></div><div class="board" id="board" role="application" aria-label="2048 tile board"><div class="board-overlay" id="boardOverlay"><strong id="boardMessage">Game over</strong><button class="primary" id="again2048">Try again</button></div></div></div>
       </section>
 
       <section class="game-view" id="snowView" aria-label="Snow Rider 3D game">
@@ -271,7 +271,7 @@
 
     })();
   </script>
-  <script src="snow-physics.js?v=20261204-9"></script>
-  <script src="snow-rider.js?v=20261204-9"></script>
+  <script src="snow-physics.js?v=20261204-10"></script>
+  <script src="snow-rider.js?v=20261204-10"></script>
 </body>
 </html>

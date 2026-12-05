@@ -26,9 +26,11 @@
 #snowView .rider-wallet{color:#fff1d4}
 @media(max-width:600px){#snowView .rider-hud{gap:6px;left:10px;right:10px}#snowView .rider-stat{padding:6px}#snowView .rider-stat strong{font-size:18px}#snowView .rider-garage{gap:5px}#snowView .rider-garage button{padding:8px;font-size:10px}}
 
-#snowView .rider-gift-popup{position:absolute;inset:8% 5%;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:white;color:black;text-align:center;border:1px solid black;font-family:Arial,sans-serif}
+#snowView .rider-gift-popup{position:absolute;inset:8% 5%;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:white;color:black;text-align:center;border:1px solid black;font-family:var(--reading)}
 #snowView .rider-gift-popup[hidden]{display:none}
-#snowView .rider-gift-popup strong{font:400 clamp(24px,4vw,42px)/1.2 Arial,sans-serif;text-shadow:none}
+#snowView .rider-gift-popup strong{font:400 clamp(24px,4vw,42px)/1.2 var(--reading);text-shadow:none}
 #snowView .rider-gift-popup img{display:block;min-height:0;max-height:75%;max-width:100%;width:auto;height:auto;object-fit:contain;border:0}
-#snowView .rider-gift-popup small{font:10px Arial,sans-serif;color:#555}
+#snowView .rider-gift-popup small{font:10px var(--reading);color:#555}
 #snowView .rider-gift-popup a{color:inherit}
+
+#snowView .rider-menu p:empty{display:none}

@@ -393,7 +393,7 @@
     input.left=input.right=false;mode='playing';accumulator=0;last=performance.now();menu.hidden=true;canvas.focus();
   }
   function pause() {
-    if(mode==='playing'){mode='paused';input.left=input.right=false;showMenu('Paused','Select Resume to continue your ride.','Resume');}
+    if(mode==='playing'){mode='paused';input.left=input.right=false;showMenu('Paused','','Resume');}
     else if(mode==='paused')start();
   }
   el('riderStart').addEventListener('click',start);el('riderPause').addEventListener('click',pause);
