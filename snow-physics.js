@@ -14,6 +14,13 @@ class SnowRun {
     const d = (x-obj.x)**2 + (z-centerZ)**2;
     return d < obj.radius**2 ? obj.height/2 + Math.sqrt(obj.radius**2-d) * (obj.height/2)/obj.radius : null;
   }
+  gapEdge(g,x,far=false) {
+    // Linear interpolation matches the one-metre terrain mesh exactly.
+    const wave=n=>Math.sin(n*.67+g.start)*.65+Math.sin(n*1.73+g.start*.31)*.22;
+    const a=Math.floor(x),t=x-a;
+    return (far?g.end:g.start)+wave(a)*(1-t)+wave(a+1)*t;
+  }
+  inGap(g,x,z,pad=0) { return Math.abs(x)<10 && z+pad>this.gapEdge(g,x) && z-pad<this.gapEdge(g,x,true); }
   generate() {
     while (this.nextRow < this.z + 190) {
       const z = this.nextRow, r = this.random;
@@ -79,7 +86,7 @@ class SnowRun {
   advanceFragments(dt) {
     for(const p of this.fragments) {
       p.life-=dt;p.vy-=18*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.angle+=p.spin*dt;
-      const floor=this.gaps.some(g=>p.z>g.start&&p.z<g.end)?-5:0;
+      const floor=this.gaps.some(g=>this.inGap(g,p.x,p.z))?-5:0;
       if(p.y<floor+p.size) {p.y=floor+p.size;p.vy=Math.abs(p.vy)*.2;p.vx*=.9;p.vz*=.9;}
     }
     this.fragments=this.fragments.filter(p=>p.life>0&&p.z>this.z-15).slice(-240);
@@ -99,7 +106,7 @@ class SnowRun {
       obj.z -= obj.rollSpeed * dt;
       obj.roll += obj.rollSpeed * dt / obj.radius;
       // Snowballs disappear into gaps rather than rolling across empty air.
-      if (this.gaps.some(g => obj.z + obj.radius > g.start && obj.z - obj.radius < g.end)) {
+      if (this.gaps.some(g => this.inGap(g,obj.x,obj.z,obj.radius))) {
         obj.collected = true;
         if (this.support === obj) { this.support = null; this.grounded = false; }
       }
@@ -142,7 +149,7 @@ class SnowRun {
         }
       } else if (this.y < obj.height) this.fail('You hit a ' + obj.type);
     }
-    const gap = this.gaps.find(g => this.z + .5 > g.start && this.z - .5 < g.end);
+    const gap = this.gaps.find(g => this.inGap(g,this.x,this.z,.5));
     if (gap && this.y < .2) this.fail('Jump over the ravine', 'ravine', gap);
     if (this.alive && this.grounded && this.jumpBuffer > 0) this.takeoff();
     this.objects = this.objects.filter(o => !o.collected && o.z > this.z - 12);

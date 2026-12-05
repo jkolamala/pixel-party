@@ -161,6 +161,12 @@
       const px=x+dx*Math.cos(angle)+rz*Math.sin(angle),pz=z+rz*Math.cos(angle)-dx*Math.sin(angle),base=y+py-h/2;
       sledParts.push({x:px,y:base,z:pz,w,h,d,color,angle,pitch});
       box(px,base,pz,w,h,d,color,angle,pitch);
+      if(['#b98659','#c29462','#bd8856'].includes(color)&&!fallPose) {
+        for(const offset of [-.22,.2]) {
+          const dx=offset*w;
+          box(px+dx*Math.cos(angle),base+h+.006,pz-dx*Math.sin(angle),.014,.006,d*.72,'#916d50',angle,pitch);
+        }
+      }
     }
     if(palette===0) { // Traditional raised wooden sleigh, metal runners.
       for(const side of [-1,1]) {
@@ -192,7 +198,7 @@
       z:Math.abs(Math.sin(p.angle))*p.w/2+Math.abs(Math.cos(p.angle))*along};
   }
   function floorFor(p,b) {
-    return run.gaps.some(g=>p.z-b.z>g.start&&p.z+b.z<g.end&&Math.abs(p.x)+b.x<10)?ravineFloor:0;
+    return run.gaps.some(g=>p.z-b.z>Math.max(run.gapEdge(g,p.x-b.x),run.gapEdge(g,p.x+b.x))&&p.z+b.z<Math.min(run.gapEdge(g,p.x-b.x,true),run.gapEdge(g,p.x+b.x,true))&&Math.abs(p.x)+b.x<10)?ravineFloor:0;
   }
   function beginCrash() {
     if(run.failure?.type==='ravine') {
@@ -236,9 +242,9 @@
       const b=bounds(p);
       // Below the rim, fragments collide with the ravine walls instead of entering snow.
       if(p.y+p.h/2-b.vertical<0) {
-        const gap=run.gaps.find(g=>p.z>g.start&&p.z<g.end);
+        const gap=run.gaps.find(g=>run.inGap(g,p.x,p.z));
         if(gap) {
-          const z=clamp(p.z,gap.start+b.z+.025,gap.end-b.z-.025),x=clamp(p.x,-10+b.x+.025,10-b.x-.025);
+          const z=clamp(p.z,run.gapEdge(gap,p.x)+b.z+.1,run.gapEdge(gap,p.x,true)-b.z-.1),x=clamp(p.x,-10+b.x+.025,10-b.x-.025);
           if(z!==p.z)p.vz*=-.3;if(x!==p.x)p.vx*=-.3;p.z=z;p.x=x;
         }
       }
@@ -263,39 +269,50 @@
     const cuts=[];for(let z=start;z<run.z+204;z+=4)cuts.push(z);
     for(const g of run.gaps)for(const z of [g.start,g.end])if(z>start&&z<run.z+200)cuts.push(z);
     cuts.sort((a,b)=>a-b);
+    function groundZ(x,z) {
+      for(const g of run.gaps)for(const far of [false,true]) {
+        const edge=far?g.end:g.start,weight=Math.max(0,1-Math.abs(z-edge)/4);
+        if(weight)return z+(run.gapEdge(g,x,far)-edge)*weight;
+      }
+      return z;
+    }
     for(let i=0;i<cuts.length-1;i++) {
       const z=cuts[i],end=cuts[i+1];
+      if(end-z<.001)continue;
       const gap=run.gaps.some(g=>(z+end)/2>g.start&&(z+end)/2<g.end);
-      const color='#e9e5d6';
-      if(gap) {
-        face([[-100,0,z],[-10,0,z],[-10,0,end],[-100,0,end]],color);
-        face([[10,0,z],[100,0,z],[100,0,end],[10,0,end]],color);
-        face([[-10,ravineFloor,z],[10,ravineFloor,z],[10,ravineFloor,end],[-10,ravineFloor,end]],'#555765');
-        for(const side of [-1,1]) face([[side*10,0,z],[side*10,0,end],[side*10,ravineFloor,end],[side*10,ravineFloor,z]],'#8b9398');
-      } else face([[-100,0,z],[100,0,z],[100,0,end],[-100,0,end]],color);
+      const near=run.gaps.some(g=>z<g.end+5&&end>g.start-5);
+      const xs=near?[-100,...Array.from({length:21},(_,n)=>n-10),100]:[-100,100];
+      for(let j=0;j<xs.length-1;j++) {
+        const x=xs[j],nx=xs[j+1],inside=gap&&x>=-10&&nx<=10,y=inside?ravineFloor:0;
+        face([[x,y,groundZ(x,z)],[nx,y,groundZ(nx,z)],[nx,y,groundZ(nx,end)],[x,y,groundZ(x,end)]],inside?'#555765':'#e9e5d6');
+      }
+      if(gap)for(const side of [-1,1]) {
+        const x=side*10;
+        face([[x,0,groundZ(x,z)],[x,0,groundZ(x,end)],[x,ravineFloor,groundZ(x,end)],[x,ravineFloor,groundZ(x,z)]],'#8b9398');
+      }
     }
-    for(const g of run.gaps) for(const z of [g.start,g.end]) {
-      const outward=z===g.start?-1:1;
-      // Continuous wavy strata make the cut read as exposed mountain material.
-      const levels=(x)=>[0,-.36-.13*Math.sin(x*1.7+z),-1.2-.18*Math.sin(x*.8+z),-2.7-.2*Math.sin(x+z),ravineFloor];
+    for(const g of run.gaps)for(const far of [false,true]) {
+      const outward=far?1:-1;
+      const levels=x=>[0,-.36-.13*Math.sin(x*1.7+g.start),-1.2-.18*Math.sin(x*.8+g.start),-2.7-.2*Math.sin(x+g.start),ravineFloor];
       const colors=['#dedfd1','#b6bfbb','#939da0','#717b84'];
-      for(let x=-10;x<10;x+=1) {
-        const left=levels(x),right=levels(x+1);
-        for(let layer=0;layer<4;layer++)face([[x,left[layer],z],[x+1,right[layer],z],
-          [x+1,right[layer+1],z],[x,left[layer+1],z]],colors[layer]);
-        // A pale, irregular crust on solid ground softens the rectangular lip.
-        const spread=.6+.35*(1+Math.sin(x*1.3+z));
-        face([[x,0,z],[x+1,0,z],[x+1,.008,z+outward*spread],[x,.008,z+outward*(spread+.12)]],'#d4d8ce');
-        face([[x,.009,z+outward*spread],[x+1,.009,z+outward*spread],
-          [x+1,.009,z+outward*(spread+.6)],[x,.009,z+outward*(spread+.8)]],'#e2e2d3');
+      const point=(x,layer)=>[x,levels(x)[layer],run.gapEdge(g,x,far)+outward*Math.sin(layer*Math.PI/4)*(.2+.14*Math.sin(x*2+g.start))];
+      for(let x=-10;x<10;x++) {
+        for(let layer=0;layer<4;layer++) {
+          const a=point(x,layer),b=point(x+1,layer),c=point(x+1,layer+1),d=point(x,layer+1);
+          face([a,b,c],colors[layer]);face([a,c,d],shade(colors[layer],.96));
+        }
+        const z=run.gapEdge(g,x,far),nz=run.gapEdge(g,x+1,far),spread=.6+.2*Math.sin(x+g.start);
+        face([[x,0,z],[x+1,0,nz],[x+1,.012,nz+outward*spread],[x,.012,z+outward*spread]],'#d4d8ce');
+        face([[x,.013,z+outward*spread],[x+1,.013,nz+outward*spread],
+          [x+1,.013,nz+outward*(spread+.6)],[x,.013,z+outward*(spread+.6)]],'#e2e2d3');
       }
     }
     terrainPass=false;
     // World-space wind-scoured snow marks give the slope a printed texture.
-    for(let z=Math.floor(run.z/7)*7;z<run.z+110;z+=7) {
-      if(run.gaps.some(g=>z>g.start-1&&z<g.end+1))continue;
-      for(let i=0;i<3;i++) {
-        const x=Math.sin(z*.71+i*4)*8;
+    for(let z=Math.floor(run.z/4)*4;z<run.z+110;z+=4) {
+      if(run.gaps.some(g=>z>g.start-2&&z<g.end+2))continue;
+      for(let i=0;i<5;i++) {
+        const x=Math.sin(z*.71+i*4)*9;
         face([[x,.012,z],[x+1.2,.012,z+.25],[x+1.7,.012,z+.34],[x+.1,.012,z+.15]],'#d3d6cc');
       }
     }
@@ -313,7 +330,7 @@
       box(p.x,p.y,p.z,size,size,size*1.8,p.color,p.angle,p.angle*.6);
     }
     // Contact shadow stays on the snow while the sled follows its jump arc.
-    if(!fallPose&&!run.gaps.some(g=>run.z>g.start&&run.z<g.end))face([[run.x-.75,.025,run.z-1],[run.x+.75,.025,run.z-1],[run.x+.75,.025,run.z+1],[run.x-.75,.025,run.z+1]],'#b8ccd6');
+    if(!fallPose&&!run.gaps.some(g=>run.inGap(g,run.x,run.z)))face([[run.x-.75,.025,run.z-1],[run.x+.75,.025,run.z-1],[run.x+.75,.025,run.z+1],[run.x-.75,.025,run.z+1]],'#b8ccd6');
     if(mode==='crashing'||(mode==='over'&&debris.length)) {
       for(const p of debris)box(p.x,p.y,p.z,p.w,p.h,p.d,p.color,p.angle,p.pitch);
     } else sled();
