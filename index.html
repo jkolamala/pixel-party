@@ -138,7 +138,7 @@
 
 
   </style>
-  <link rel="stylesheet" href="snow-rider.css?v=20261204-7">
+  <link rel="stylesheet" href="snow-rider.css?v=20261204-8">
   <link rel="stylesheet" href="arcade-shop.css">
   <link rel="stylesheet" href="site-finish.css">
 </head>
@@ -181,6 +181,11 @@
           <div class="rider-stage" id="riderStage">
             <canvas id="riderCanvas" tabindex="0" aria-label="Snow sled game. Arrow keys steer, Space jumps, P pauses."></canvas>
             <div class="rider-hud"><div class="rider-stat">METRES<strong id="riderDistance">0</strong></div><div class="rider-stat">GIFTS<strong id="riderGifts">0</strong></div><div class="rider-stat">KM/H<strong id="riderSpeed">65</strong></div><div class="rider-stat">BEST<strong id="riderBest">0</strong></div><button class="rider-pause" id="riderPause" aria-label="Pause or resume">Ⅱ</button></div>
+            <div class="rider-gift-popup" id="riderGiftPopup" role="status" aria-live="polite" hidden>
+              <strong>I EAT CHAIRS</strong>
+              <img id="riderMonkey" src="assets/images/monkey-banana.webp" alt="A monkey eating a banana" loading="eager">
+              <small>Photo: Robin Hickmott · <a href="https://www.theindiaforum.in/article/why-feeding-monkeys-bad-forests" target="_blank" rel="noopener">source</a> · <a href="https://creativecommons.org/licenses/by-nd/2.0/" target="_blank" rel="noopener">CC BY-ND 2.0</a></small>
+            </div>
             <div class="rider-menu" id="riderMenu"><h2 id="riderTitle">SNOW<br>RIDER 3D</h2><p id="riderDescription">Dodge oncoming snowballs and jump over ravines. Land on snowballs to jump again.</p><button class="rider-start" id="riderStart">Start ride</button><div class="rider-garage" aria-label="Choose a sleigh"><button data-sled="0" aria-pressed="true">Classic</button><button data-sled="1" aria-pressed="false">Toboggan</button><button data-sled="2" aria-pressed="false">Alpine racer</button></div><span class="rider-wallet" id="riderWallet">0 total gifts</span></div>
             <div class="rider-controls"><div><button id="rider-left" aria-label="Steer left">←</button><button id="rider-right" aria-label="Steer right">→</button></div><button id="rider-jump" aria-label="Jump">↑</button></div>
           </div>
@@ -266,7 +271,7 @@
 
     })();
   </script>
-  <script src="snow-physics.js?v=20261204-7"></script>
-  <script src="snow-rider.js?v=20261204-7"></script>
+  <script src="snow-physics.js?v=20261204-8"></script>
+  <script src="snow-rider.js?v=20261204-8"></script>
 </body>
 </html>

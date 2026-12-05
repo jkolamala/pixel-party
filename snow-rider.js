@@ -6,7 +6,8 @@
   const stage = el('riderStage'), menu = el('riderMenu');
   const run = new SnowRun();
   const input = { left:false, right:false };
-  let coinPaid=false;
+  let coinPaid=false, giftRemaining=0, giftFocus=true;
+  const giftPopup=el('riderGiftPopup'), monkeyImage=el('riderMonkey');
   let mode = 'ready', visible = false, frame = 0, last = 0, accumulator = 0;
   let width = 960, height = 600, cameraX = 0, polygons = [], palette = 0;
   const colors = ['#c95749','#b98659','#376d86'];
@@ -355,14 +356,30 @@
     mode='over';el('riderPause').disabled=false;record=Math.max(record,Math.floor(run.z));wallet+=run.gifts;save('ppRiderRecord',record);save('ppRiderGifts',wallet);hud();
     showMenu('Ride over',`${run.reason}. You travelled ${Math.floor(run.z)} metres and collected ${run.gifts} gifts.`, 'Ride again');
   }
+  function showGift() {
+    mode='gift';giftRemaining=3;giftFocus=document.hasFocus();
+    input.left=input.right=false;accumulator=0;
+    giftPopup.hidden=false;el('riderPause').disabled=true;
+  }
   function tick(time) {
     if(!visible)return;
     const elapsed=Math.min((time-last)/1000,.05);last=time;
+    if(mode==='gift' && giftFocus && !document.hidden && !el('arcadeShop')?.open && monkeyImage.complete) {
+      giftRemaining-=elapsed;
+      if(giftRemaining<=0) {
+        giftPopup.hidden=true;el('riderPause').disabled=false;
+        input.left=input.right=false;accumulator=0;
+        mode='playing';
+        if(!run.alive)beginCrash();
+      }
+    }
     if(mode==='playing') {
       accumulator+=elapsed;
       while(accumulator>=1/120&&mode==='playing') {
+        const giftsBefore=run.gifts;
         run.step(1/120,Number(input.right)-Number(input.left));accumulator-=1/120;
-        if(!run.alive)beginCrash();
+        if(run.gifts>giftsBefore)showGift();
+        else if(!run.alive)beginCrash();
       }
       cameraX+=(run.x-cameraX)*(1-Math.exp(-elapsed*8));hud();
     }
@@ -371,7 +388,7 @@
     render();frame=requestAnimationFrame(tick);
   }
   function start() {
-    if(mode==='crashing'||mode==='falling')return;
+    if(mode==='crashing'||mode==='falling'||mode==='gift')return;
     if(mode!=='paused'){coinPaid=false;run.reset();cameraX=0;debris=[];crashTime=0;fallPose=null;}
     input.left=input.right=false;mode='playing';accumulator=0;last=performance.now();menu.hidden=true;canvas.focus();
   }
@@ -396,7 +413,8 @@
     for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>input[side]=false);
   }
   el('rider-jump').addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='playing')run.jump();});
-  window.addEventListener('blur',()=>{if(visible&&mode==='playing')pause();});
+  window.addEventListener('focus',()=>{giftFocus=true;});
+  window.addEventListener('blur',()=>{giftFocus=false;if(visible&&mode==='playing')pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&visible&&mode==='playing')pause();});
   el('riderFullscreen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen().catch(()=>{});});
   new ResizeObserver(resize).observe(stage);
@@ -404,6 +422,6 @@
   window.SnowRider={
     pauseForShop(){if(visible&&mode==='playing')pause();},
     open(){visible=true;resize();hud();garage();last=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);},
-    close(){if(mode==='crashing'||mode==='falling')finish();if(mode==='playing')pause();visible=false;input.left=input.right=false;cancelAnimationFrame(frame);}
+    close(){if(mode==='gift'){giftPopup.hidden=true;el('riderPause').disabled=false;mode='playing';if(!run.alive)beginCrash();}if(mode==='crashing'||mode==='falling')finish();if(mode==='playing')pause();visible=false;input.left=input.right=false;cancelAnimationFrame(frame);}
   };
 })();

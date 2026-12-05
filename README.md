@@ -29,3 +29,7 @@ Shop purchases are permanent cosmetics: two arcade themes (60 coins each), Royal
 ## Fonts and interface
 
 Press Start 2P, Silkscreen, and Space Grotesk are bundled in `assets/fonts` with their SIL Open Font Licenses. Fonts load locally without a font service. Card suits and shop illustrations use SVG rather than emoji. Detailed coin rules are available in the shop's expandable reward section.
+
+## Gift popup photo
+
+`assets/images/monkey-banana.webp`: Robin Hickmott, monkey eating a banana in Jaipur. Source: https://www.theindiaforum.in/article/why-feeding-monkeys-bad-forests . License: CC BY-ND 2.0 (https://creativecommons.org/licenses/by-nd/2.0/). Image retained unmodified; caption is separate HTML. Gift collections pause the ride for three visible seconds, then resume.
