@@ -5,7 +5,7 @@ class SnowRun {
     this.x = 0; this.z = 0; this.y = 0; this.vx = 0; this.vy = 0;
     this.failure = null; this.speed = 18; this.gifts = 0; this.alive = true; this.reason = '';
     this.grounded = true; this.support = null; this.jumpBuffer = 0; this.safeLane = 2;
-    this.objects = []; this.gaps = []; this.nextRow = 46; this.row = 0;
+    this.objects = []; this.fragments = []; this.gaps = []; this.nextRow = 46; this.row = 0;
     this.generate();
   }
   jump() { if (!this.alive) return; this.jumpBuffer = .12; if (this.grounded) this.takeoff(); }
@@ -23,7 +23,7 @@ class SnowRun {
         // 0.56–0.62 seconds leaves room inside the 0.84-second jump arc.
         const length = speed * (.56 + r()*.06);
         this.gaps.push({ start: z, end: z + length });
-        this.objects.push({ type: 'gift', x: 0, z: z + 2.5, height: 1.1, radius: .38 });
+        if (r() < .55) this.objects.push({ type: 'gift', x: (r()-.5)*14, z: z + length*(.3+r()*.35), height: 1.35, radius: .38 });
         this.nextRow += length + 24;
       } else {
         // The open route moves at most one lane per row, so it remains reachable.
@@ -42,11 +42,37 @@ class SnowRun {
         }
         // Close the outer shoulders so hugging an edge cannot bypass every row.
         for (const side of [-1, 1]) this.objects.push({type:'tree', x:side*9.6, z, radius:.9, height:4.8});
-        this.objects.push({ type: 'gift', x: (safe - 2.5) * 3, z: z + 3, radius: .38, height: .4 });
-        this.nextRow += 18 + r() * 5;
+        const spacing = 18 + r()*5, chance = r();
+        const gifts = chance < .28 ? 0 : chance < .78 ? 1 : 2;
+        const giftX = (r()-.5)*14.5, giftZ = z+5+r()*(spacing-13);
+        for(let j=0;j<gifts;j++) this.objects.push({type:'gift', x:giftX+j*(r()-.5),
+          z:giftZ+j*3, radius:.38, height:r()<.22?1.2:.4});
+        this.nextRow += spacing;
       }
       this.row++;
     }
+  }
+  smash(obj, ball) {
+    obj.collected = true;
+    if (this.support === obj) { this.support = null; this.grounded = false; }
+    const colors = {tree:['#756657','#53796f','#edf4f6'],log:['#9a6f4e','#c49b72'],
+      rock:['#91a8b5','#687d8c'],snowman:['#edf4f6','#ba655b'],snowball:['#edf4f6','#cbdde7'],gift:['#d26053','#f8d78e']};
+    const palette = colors[obj.type] || colors.snowball;
+    for(let i=0;i<12;i++) {
+      const r=this.random;
+      this.fragments.push({x:obj.x+(r()-.5)*obj.radius,y:.15+r()*Math.min(obj.height,2.5),z:obj.z,
+        vx:(r()-.5)*9,vy:2+r()*5,vz:-ball.rollSpeed*(.35+r()*.45),
+        size:.08+r()*.22,angle:r()*6,spin:(r()-.5)*12,life:1.25+r()*.4,
+        color:palette[i%palette.length]});
+    }
+  }
+  advanceFragments(dt) {
+    for(const p of this.fragments) {
+      p.life-=dt;p.vy-=18*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.angle+=p.spin*dt;
+      const floor=this.gaps.some(g=>p.z>g.start&&p.z<g.end)?-5:0;
+      if(p.y<floor+p.size) {p.y=floor+p.size;p.vy=Math.abs(p.vy)*.2;p.vx*=.9;p.vz*=.9;}
+    }
+    this.fragments=this.fragments.filter(p=>p.life>0&&p.z>this.z-15).slice(-240);
   }
   fail(reason, type = 'impact', gap = null) { if(!this.alive)return; this.alive = false; this.reason = reason; this.failure = {type,gap}; }
   step(dt, steering) {
@@ -68,6 +94,19 @@ class SnowRun {
         if (this.support === obj) { this.support = null; this.grounded = false; }
       }
     }
+    // Resolve swept snowball impacts before the sled's collision checks.
+    for(const ball of this.objects) {
+      if(!ball.rolling || ball.collected || ball.z===ball.previousZ)continue;
+      for(const obj of this.objects) {
+        if(obj===ball || obj.collected)continue;
+        const radius=ball.radius+obj.radius,dx=ball.x-obj.x;
+        const nearestZ=Math.max(ball.z,Math.min(ball.previousZ,obj.z));
+        if(dx*dx+(obj.z-nearestZ)**2>radius*radius)continue;
+        if(obj.type==='gift' && obj.height-.3>ball.height)continue;
+        this.smash(obj,ball);
+      }
+    }
+    this.advanceFragments(dt);
     if (this.support) {
       const top = this.ballTop(this.support);
       if (top !== null) { this.y = top; this.vy = 0; }

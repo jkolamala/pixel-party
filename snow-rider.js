@@ -256,6 +256,10 @@
       }
     }
     for(const o of run.objects) if(o.z>run.z-5&&o.z<run.z+180&&!o.collected)object(o);
+    for(const p of run.fragments) {
+      const size=p.size*Math.min(1,p.life*4);
+      box(p.x,p.y,p.z,size,size,size*1.8,p.color,p.angle,p.angle*.6);
+    }
     // Contact shadow stays on the snow while the sled follows its jump arc.
     if(!fallPose&&!run.gaps.some(g=>run.z>g.start&&run.z<g.end))face([[run.x-.75,.025,run.z-1],[run.x+.75,.025,run.z-1],[run.x+.75,.025,run.z+1],[run.x-.75,.025,run.z+1]],'#b8ccd6');
     if(mode==='crashing'||(mode==='over'&&debris.length)) {
