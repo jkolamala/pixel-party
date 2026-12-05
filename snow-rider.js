@@ -75,8 +75,11 @@
       face([[x+r*Math.cos(a),y,z+r*Math.sin(a)],[x,y+h,z],[x+r*Math.cos(b),y,z+r*Math.sin(b)]],shade(color,.78+.2*Math.cos(a-.6)));
     }
   }
-  function sphere(x,y,z,r,color,squash=1) {
-    const ring=(a,b)=>[x+Math.cos(a)*Math.cos(b)*r,y+Math.sin(a)*r*squash,z+Math.cos(a)*Math.sin(b)*r];
+  function sphere(x,y,z,r,color,squash=1,roll=0) {
+    const ring=(a,b)=> {
+      const py=Math.sin(a)*r,pz=Math.cos(a)*Math.sin(b)*r;
+      return [x+Math.cos(a)*Math.cos(b)*r,y+(py*Math.cos(roll)-pz*Math.sin(roll))*squash,z+py*Math.sin(roll)+pz*Math.cos(roll)];
+    };
     for(let j=0;j<5;j++) for(let i=0;i<8;i++) {
       const a=-Math.PI/2+j*Math.PI/5,b=a+Math.PI/5,c=i*Math.PI/4,d=c+Math.PI/4;
       face([ring(a,c),ring(a,d),ring(b,d),ring(b,c)],shade(color,.77+.16*Math.sin(b)+.12*Math.cos(c)));
@@ -92,7 +95,7 @@
   }
   function object(o) {
     if(o.type==='snowball') {
-      sphere(o.x,o.height/2,o.z,o.radius,'#e3edf1',o.height/(2*o.radius));
+      sphere(o.x,o.height/2,o.z,o.radius,o.rolling?'#cbdde7':'#e3edf1',o.height/(2*o.radius),o.roll || 0);
     }
     if(o.type==='tree') pine(o.x,o.z,1);
     if(o.type==='rock') { sphere(o.x,.32,o.z,.9,'#91a8b5',.65); cone(o.x,.55,o.z,.64,.24,'#eef6f5',6); }
