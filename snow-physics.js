@@ -17,7 +17,7 @@ class SnowRun {
   generate() {
     while (this.nextRow < this.z + 190) {
       const z = this.nextRow, r = this.random;
-      if (this.row > 0 && this.row % 7 === 0) {
+      if (this.row >= 3 && (this.row - 3) % 6 === 0) {
         const speed = 18 + 20 * (1 - Math.exp(-z / 1400));
         const length = 8.5 + (speed-18)*.24 + r()*1.2;
         this.gaps.push({ start: z, end: z + length });
@@ -31,7 +31,7 @@ class SnowRun {
         const slots = [0,1,2,3,4,5].filter(n => n !== safe);
         for (let i = 0; i < count; i++) {
           const lane = slots.splice(Math.floor(r() * slots.length), 1)[0];
-          const pick = r(), type = pick < .32 ? 'tree' : pick < .49 ? 'rock' : pick < .66 ? 'log' : pick < .82 ? 'snowman' : 'snowball';
+          const pick = r(), type = i === 0 && this.row % 2 === 0 ? 'snowball' : pick < .32 ? 'tree' : pick < .49 ? 'rock' : pick < .66 ? 'log' : pick < .82 ? 'snowman' : 'snowball';
           const sizes = { tree: [.85, 4.8], rock: [.9, .85], log: [1.2, .55], snowman: [.75, 1.9], snowball: [1.3, 1.6] };
           this.objects.push({ type, x: (lane - 2.5) * 3, z, radius: sizes[type][0], height: sizes[type][1] });
         }
