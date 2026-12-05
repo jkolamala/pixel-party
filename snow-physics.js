@@ -17,6 +17,7 @@ class SnowRun {
   generate() {
     while (this.nextRow < this.z + 190) {
       const z = this.nextRow, r = this.random;
+      const difficulty = 1 - Math.exp(-z/1000);
       if (this.row >= 3 && (this.row - 3) % 6 === 0) {
         const speed = 18 + 20 * (1 - Math.exp(-z / 1400));
         // Size the gap for the speed at its entrance, not the speed when generated.
@@ -29,20 +30,29 @@ class SnowRun {
         // The open route moves at most one lane per row, so it remains reachable.
         const safe = Math.max(0, Math.min(5, this.safeLane + (r() < .5 ? -1 : 1)));
         this.safeLane = safe;
-        const count = this.row < 2 ? 2 : 4;
+        const count = this.row < 2 ? 3 : 4 + (r()<difficulty*.8 ? 1 : 0);
+        let rollingCount = 0;
         const slots = [0,1,2,3,4,5].filter(n => n !== safe);
         for (let i = 0; i < count; i++) {
           const lane = slots.splice(Math.floor(r() * slots.length), 1)[0];
-          const pick = r(), type = i === 0 && this.row % 2 === 0 ? 'snowball' : pick < .32 ? 'tree' : pick < .49 ? 'rock' : pick < .66 ? 'log' : pick < .82 ? 'snowman' : 'snowball';
-          const sizes = { tree: [.85, 4.8], rock: [.9, .85], log: [1.2, .55], snowman: [.75, 1.9], snowball: [1.3, 1.6] };
-          const rolling = type === 'snowball' && i === 0 && this.row % 4 === 2;
+          const pick = r();
+          const snowChance = .2 + difficulty*.32;
+          const types = ['tree','rock','log','snowman','stump','barricade','ice'];
+          const type = (i === 0 && this.row % 2 === 0) || pick < snowChance
+            ? 'snowball' : types[Math.floor(r()*types.length)];
+          const sizes = { tree:[.85,4.8], rock:[.9,.85], log:[1.2,.55], snowman:[.75,1.9],
+            snowball:[1.3,1.6], stump:[.65,.8], barricade:[1.15,1.05], ice:[.8,2.7] };
+          const rolling = type === 'snowball' && rollingCount < 2 &&
+            ((i === 0 && this.row % 4 === 2) || r()<.22+difficulty*.6);
+          if(rolling)rollingCount++;
           this.objects.push({ type, x: (lane - 2.5) * 3, z,
             radius: rolling ? .85 : sizes[type][0], height: rolling ? 1.7 : sizes[type][1],
             rolling, roll: 0, rollSpeed: rolling ? 6 + r()*4 : 0 });
         }
         // Close the outer shoulders so hugging an edge cannot bypass every row.
         for (const side of [-1, 1]) this.objects.push({type:'tree', x:side*9.6, z, radius:.9, height:4.8});
-        const spacing = 18 + r()*5, chance = r();
+        const approachSpeed = 18+20*(1-Math.exp(-z/1400));
+        const spacing = Math.max(17,approachSpeed*.6) + r()*3, chance = r();
         const gifts = chance < .28 ? 0 : chance < .78 ? 1 : 2;
         const giftX = (r()-.5)*14.5, giftZ = z+5+r()*(spacing-13);
         for(let j=0;j<gifts;j++) this.objects.push({type:'gift', x:giftX+j*(r()-.5),
@@ -56,7 +66,7 @@ class SnowRun {
     obj.collected = true;
     if (this.support === obj) { this.support = null; this.grounded = false; }
     const colors = {tree:['#756657','#53796f','#edf4f6'],log:['#9a6f4e','#c49b72'],
-      rock:['#91a8b5','#687d8c'],snowman:['#edf4f6','#ba655b'],snowball:['#edf4f6','#cbdde7'],gift:['#d26053','#f8d78e']};
+      stump:['#9c7056','#e2b98a'],barricade:['#c86850','#e5c99a'],ice:['#9cbabb','#d8e4d5'],rock:['#91a8b5','#687d8c'],snowman:['#edf4f6','#ba655b'],snowball:['#edf4f6','#cbdde7'],gift:['#d26053','#f8d78e']};
     const palette = colors[obj.type] || colors.snowball;
     for(let i=0;i<12;i++) {
       const r=this.random;

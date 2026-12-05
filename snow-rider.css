@@ -10,3 +10,18 @@
 .rider-menu[hidden]{display:none}.rider-menu h2{font:900 clamp(36px,6vw,70px)/.95 var(--reading);letter-spacing:-3px;margin:0 0 15px;text-shadow:0 3px #fff9}.rider-menu p{max-width:380px;line-height:1.6;margin:0 0 22px;font-size:14px}.rider-start{font:800 17px var(--reading);border:0;border-radius:12px;padding:15px 42px;background:#c95044;color:#fff;box-shadow:0 5px 0 #943e37;cursor:pointer}.rider-start:hover{background:#df6152}.rider-start:active{transform:translateY(3px);box-shadow:0 2px 0 #943e37}.rider-garage{display:flex;gap:8px;margin-top:25px}.rider-garage button{font:700 11px var(--reading);padding:9px 12px;border:2px solid transparent;border-radius:8px;background:#ffffffa3;color:#233e52;cursor:pointer}.rider-garage button[aria-pressed=true]{border-color:#c95044}.rider-garage button:disabled{opacity:.55;cursor:default}.rider-wallet{font-size:11px;margin-top:10px}
 .rider-controls{position:absolute;z-index:2;bottom:17px;left:18px;right:18px;display:none;justify-content:space-between;pointer-events:none}.rider-controls div{display:flex;gap:10px}.rider-controls button{pointer-events:auto;touch-action:none;user-select:none;width:62px;height:54px;border:1px solid #ffffffaa;border-radius:14px;background:#ffffffa6;color:#25475c;font:700 24px var(--reading)}.rider-help{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:14px 4px;color:#b9c6d7;font:11px var(--reading)}.rider-help kbd{font:inherit;color:#edf6fa}
 @media(pointer:coarse){.rider-controls{display:flex}}@media(max-width:600px){.rider-stage{height:65vh;min-height:400px}.rider-hud{left:15px;right:15px;top:15px;gap:15px}.rider-stat strong{font-size:22px}.rider-stat{font-size:8px}.rider-menu h2{font-size:42px}.rider-controls{display:flex}#snowView .game-heading{gap:10px;flex-wrap:wrap}}
+
+/* Printed mountain-map palette, ink borders and compact arcade typography. */
+#snowView .rider-stage{border:3px solid #4c4958;border-radius:3px;background:#bdb3b2;box-shadow:6px 6px 0 #171b2b}
+#snowView .rider-hud{color:#383747;text-shadow:none;gap:18px}
+#snowView .rider-stat{background:#eee5cfe8;border:1px solid #68606a;padding:8px 10px;box-shadow:2px 2px 0 #4c495842;font-family:'Silkscreen';letter-spacing:0}
+#snowView .rider-stat strong{font-family:'Silkscreen';font-size:24px;letter-spacing:-1px}
+#snowView .rider-pause,#snowView .rider-controls button{border:2px solid #55515e;border-radius:2px;background:#eee5cf;color:#383747;box-shadow:3px 3px 0 #55515e}
+#snowView .rider-menu{background:linear-gradient(#26283b22,#33344666);backdrop-filter:none;color:#f5e8cc;text-shadow:1px 2px #363344}
+#snowView .rider-menu h2{font-family:'Silkscreen';font-size:clamp(36px,6vw,66px);letter-spacing:-2px;line-height:1.05;text-shadow:3px 4px #383344}
+#snowView .rider-menu p{background:#373746e8;border:1px solid #b9ab9a;padding:12px 16px;box-shadow:4px 4px 0 #28293655}
+#snowView .rider-start{border:2px solid #4d3a40;border-radius:2px;background:#b75946;color:#fff1d4;font-family:'Silkscreen';box-shadow:4px 5px 0 #493a43}
+#snowView .rider-garage button{border-radius:2px;background:#eee5cf;color:#383747;border:2px solid #77707b;box-shadow:2px 3px 0 #343343;font-family:'Silkscreen'}
+#snowView .rider-garage button[aria-pressed=true]{border-color:#e1ae65;background:#efd39c}
+#snowView .rider-wallet{color:#fff1d4}
+@media(max-width:600px){#snowView .rider-hud{gap:6px;left:10px;right:10px}#snowView .rider-stat{padding:6px}#snowView .rider-stat strong{font-size:18px}#snowView .rider-garage{gap:5px}#snowView .rider-garage button{padding:8px;font-size:10px}}
