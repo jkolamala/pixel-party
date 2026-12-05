@@ -109,8 +109,29 @@
       for(let i=-2;i<=2;i++)box(o.x+i*.4,.58,o.z-.1,.18,.34,.035,'#f3d9a3');
     }
     if(o.type==='ice') {
-      cone(o.x,0,o.z,.75,2.7,'#93b7b5',5);
-      cone(o.x+.4,0,o.z+.12,.35,1.3,'#bfd4c7',5);
+      // Uneven, opaque ice faces share the snow and mountain shadow palette.
+      const facetColors=['#b5c4c0','#cbd3c8','#a1b4b5','#d9dece','#bac8c3','#94a9ae'];
+      function shard(x,z,r,h,lean) {
+        const rings=[0,.34,.76,1].map((t,j)=>Array.from({length:6},(_,i)=> {
+          const angle=i*Math.PI/3+.2,spread=r*[1,.77,.38,.06][j];
+          return [x+Math.cos(angle)*spread+lean*t,t*h,z+Math.sin(angle)*spread+.08*t];
+        }));
+        const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+        for(let j=0;j<3;j++)for(let i=0;i<6;i++) {
+          const next=(i+1)%6,a=rings[j][i],b=rings[j][next],c=rings[j+1][next],d=rings[j+1][i];
+          face([a,b,c,d],facetColors[(i+j)%6]);
+          // Thin mineral seams and frost patches sit on the actual ice facets.
+          const left=mix(a,d,.4),right=mix(b,c,.48);
+          face([left,right,mix(b,c,.51),mix(a,d,.43)],'#e0e1d1');
+          if(j===1&&i%2===0)face([mix(a,d,.16),mix(b,c,.67),mix(a,d,.2)],'#849b9f');
+          if(j===2&&i%2===1)face([mix(a,d,.65),mix(b,c,.82),c,d],'#e9e5d6');
+        }
+      }
+      shard(o.x-.08,o.z,.56,2.7,.12);
+      shard(o.x+.43,o.z+.09,.25,1.25,-.1);
+      shard(o.x-.4,o.z-.15,.21,.75,.06);
+      sphere(o.x,.08,o.z,.76,'#e9e5d6',.17);
+      sphere(o.x-.42,.1,o.z-.18,.3,'#dedfd1',.3);
     }
     if(o.type==='rock') { sphere(o.x,.32,o.z,.9,'#91a8b5',.65); cone(o.x,.55,o.z,.64,.24,'#eef6f5',6); }
     if(o.type==='log') { box(o.x,.08,o.z,2.4,.45,.7,'#9a6f4e'); box(o.x,.49,o.z,2.25,.12,.65,'#edf4f3'); }
@@ -249,16 +270,24 @@
       if(gap) {
         face([[-100,0,z],[-10,0,z],[-10,0,end],[-100,0,end]],color);
         face([[10,0,z],[100,0,z],[100,0,end],[10,0,end]],color);
-        face([[-10,ravineFloor,z],[10,ravineFloor,z],[10,ravineFloor,end],[-10,ravineFloor,end]],'#344d60');
-        for(const side of [-1,1]) face([[side*10,0,z],[side*10,0,end],[side*10,ravineFloor,end],[side*10,ravineFloor,z]],'#637e91');
+        face([[-10,ravineFloor,z],[10,ravineFloor,z],[10,ravineFloor,end],[-10,ravineFloor,end]],'#555765');
+        for(const side of [-1,1]) face([[side*10,0,z],[side*10,0,end],[side*10,ravineFloor,end],[side*10,ravineFloor,z]],'#8b9398');
       } else face([[-100,0,z],[100,0,z],[100,0,end],[-100,0,end]],color);
     }
     for(const g of run.gaps) for(const z of [g.start,g.end]) {
-      // Opaque rock faces beneath a thick, uneven snow cap.
-      face([[-10,-.35,z],[10,-.35,z],[10,ravineFloor,z],[-10,ravineFloor,z]],z===g.start?'#536e82':'#738c9d');
-      for(let x=-10;x<10;x+=2) {
-        const bottom=-.35-.12*(1+Math.sin(x*3.7+z));
-        face([[x,0,z],[x+2,0,z],[x+2,bottom,z],[x,bottom-.08,z]],'#d4e3eb');
+      const outward=z===g.start?-1:1;
+      // Continuous wavy strata make the cut read as exposed mountain material.
+      const levels=(x)=>[0,-.36-.13*Math.sin(x*1.7+z),-1.2-.18*Math.sin(x*.8+z),-2.7-.2*Math.sin(x+z),ravineFloor];
+      const colors=['#dedfd1','#b6bfbb','#939da0','#717b84'];
+      for(let x=-10;x<10;x+=1) {
+        const left=levels(x),right=levels(x+1);
+        for(let layer=0;layer<4;layer++)face([[x,left[layer],z],[x+1,right[layer],z],
+          [x+1,right[layer+1],z],[x,left[layer+1],z]],colors[layer]);
+        // A pale, irregular crust on solid ground softens the rectangular lip.
+        const spread=.6+.35*(1+Math.sin(x*1.3+z));
+        face([[x,0,z],[x+1,0,z],[x+1,.008,z+outward*spread],[x,.008,z+outward*(spread+.12)]],'#d4d8ce');
+        face([[x,.009,z+outward*spread],[x+1,.009,z+outward*spread],
+          [x+1,.009,z+outward*(spread+.6)],[x,.009,z+outward*(spread+.8)]],'#e2e2d3');
       }
     }
     terrainPass=false;
