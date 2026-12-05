@@ -12,7 +12,7 @@
   const colors = ['#c95749','#b98659','#376d86'];
   let debris = [], crashTime = 0, sledParts = [], fallPose = null;
   let terrainPass = false;
-  const ravineFloor = -2.4;
+  const ravineFloor = -5;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
   const load = key => { try { return Math.max(0, Number(localStorage.getItem(key)) || 0); } catch { return 0; } };
   const save = (key,value) => { try { localStorage.setItem(key,String(value)); } catch {} };
@@ -37,6 +37,22 @@
     return [p[0]-cameraX, dy*.98877+dz*.14944, dz*.98877-dy*.14944];
   }
   function face(points,color) {
+    // Split objects at the snow plane so the rim hides submerged fragments.
+    if (!terrainPass && points.some(p=>p[1]<0) && points.some(p=>p[1]>0)) {
+      for (const sign of [-1,1]) {
+        const half=[];
+        for(let i=0;i<points.length;i++) {
+          const a=points[i],b=points[(i+1)%points.length];
+          if(a[1]*sign>=0)half.push(a);
+          if((a[1]<0&&b[1]>0)||(a[1]>0&&b[1]<0)) {
+            const t=-a[1]/(b[1]-a[1]);
+            half.push([a[0]+(b[0]-a[0])*t,0,a[2]+(b[2]-a[2])*t]);
+          }
+        }
+        if(half.length>=3)face(half,color);
+      }
+      return;
+    }
     let vertices = points.map(view), clipped = [];
     for (let i=0;i<vertices.length;i++) {
       const a=vertices[i],b=vertices[(i+1)%vertices.length],inside=a[2]>.25,next=b[2]>.25;
@@ -46,7 +62,7 @@
     if (clipped.length<3) return;
     const depth=clipped.reduce((n,p)=>n+p[2],0)/clipped.length;
     const focal=Math.min(width*.82,height*1.18);
-    polygons.push({ points:clipped.map(p=>[width/2+p[0]*focal/p[2],height*.43-p[1]*focal/p[2]]),depth,color,terrain:terrainPass });
+    polygons.push({ points:clipped.map(p=>[width/2+p[0]*focal/p[2],height*.43-p[1]*focal/p[2]]),depth,color,terrain:terrainPass || points.every(p=>p[1]<=0) });
   }
   function box(x,y,z,w,h,d,color,yaw=0,pitch=0) {
     const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -75,6 +91,9 @@
     }
   }
   function object(o) {
+    if(o.type==='snowball') {
+      sphere(o.x,o.height/2,o.z,o.radius,'#e3edf1',o.height/(2*o.radius));
+    }
     if(o.type==='tree') pine(o.x,o.z,1);
     if(o.type==='rock') { sphere(o.x,.32,o.z,.9,'#91a8b5',.65); cone(o.x,.55,o.z,.64,.24,'#eef6f5',6); }
     if(o.type==='log') { box(o.x,.08,o.z,2.4,.45,.7,'#9a6f4e'); box(o.x,.49,o.z,2.25,.12,.65,'#edf4f3'); }
@@ -208,15 +227,23 @@
     for(let i=0;i<cuts.length-1;i++) {
       const z=cuts[i],end=cuts[i+1];
       const gap=run.gaps.some(g=>(z+end)/2>g.start&&(z+end)/2<g.end);
-      const color=(Math.floor(z/4)%3===0)?'#eaf2f5':'#eff5f7';
+      const color='#edf4f6';
       if(gap) {
         face([[-100,0,z],[-10,0,z],[-10,0,end],[-100,0,end]],color);
         face([[10,0,z],[100,0,z],[100,0,end],[10,0,end]],color);
-        face([[-10,-2.4,z],[10,-2.4,z],[10,-2.4,end],[-10,-2.4,end]],'#7797ae');
+        face([[-10,ravineFloor,z],[10,ravineFloor,z],[10,ravineFloor,end],[-10,ravineFloor,end]],'#344d60');
+        for(const side of [-1,1]) face([[side*10,0,z],[side*10,0,end],[side*10,ravineFloor,end],[side*10,ravineFloor,z]],'#637e91');
       } else face([[-100,0,z],[100,0,z],[100,0,end],[-100,0,end]],color);
     }
+    for(const g of run.gaps) for(const z of [g.start,g.end]) {
+      // Opaque rock faces beneath a thick, uneven snow cap.
+      face([[-10,-.35,z],[10,-.35,z],[10,ravineFloor,z],[-10,ravineFloor,z]],z===g.start?'#536e82':'#738c9d');
+      for(let x=-10;x<10;x+=2) {
+        const bottom=-.35-.12*(1+Math.sin(x*3.7+z));
+        face([[x,0,z],[x+2,0,z],[x+2,bottom,z],[x,bottom-.08,z]],'#d4e3eb');
+      }
+    }
     terrainPass=false;
-    for(const g of run.gaps) for(const z of [g.start,g.end])face([[-10,0,z],[10,0,z],[10,-2.4,z],[-10,-2.4,z]],'#a5bfcd');
     for(let i=Math.floor((run.z-10)/13);i<(run.z+160)/13;i++) {
       const z=i*13;
       for(const side of [-1,1]) {
